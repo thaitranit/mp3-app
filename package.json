@@ -57,7 +57,7 @@
       "dev": "react-scripts start",
       "serve": "node server.js",
       "mobile": "cd mobile && npx expo start",
-      "build": "react-scripts build",
+      "build": "node scripts/build.js",
       "test": "react-scripts test",
       "eject": "react-scripts eject"
    },
