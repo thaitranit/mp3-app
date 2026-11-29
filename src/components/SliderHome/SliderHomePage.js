@@ -205,7 +205,6 @@ const SliderHomePage = memo(() => {
                         0: {
                            slidesPerView: 1,
                            allowTouchMove: true,
-                           navigation: false,
                            autoplay: {
                               delay: 3000,
                               disableOnInteraction: false,

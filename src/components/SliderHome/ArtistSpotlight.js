@@ -55,7 +55,6 @@ const ArtistSpotlight = memo(() => {
                            slidesPerView: 3,
                            allowTouchMove: true,
                            slidesPerGroup: 3,
-                           navigation: false,
                            loopFillGroupWithBlank: true,
                         },
                         700: {
