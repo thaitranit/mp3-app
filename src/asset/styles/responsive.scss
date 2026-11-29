@@ -782,6 +782,7 @@
 
   .nowplaying-header {
     position: unset !important;
+    padding-top: env(safe-area-inset-top, 0px);
   }
 
   .nowplaying .nowplaying-content .nowplaying-header .nowplaying-header_setting {
@@ -919,7 +920,7 @@
   // Header
   .header {
     left: 0;
-    padding: 0.9rem 1.6rem;
+    padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1.6rem 1rem;
     background-color: var(--layout-bg);
 
     .header_content .header_content-left {
@@ -1014,11 +1015,11 @@
 
     // input
     .header_content .header_content-left form .header_search {
-      font-size: 1.1rem;
-      padding: 8px 14px 8px 8px;
+      font-size: 1.3rem;
+      padding: 10px 14px 10px 8px;
 
       &::placeholder {
-        font-size: 1.1rem;
+        font-size: 1.3rem;
       }
     }
 
@@ -1290,8 +1291,8 @@
 
   .main-page {
     margin-left: 0;
-    margin-bottom: 11.2rem;
-    margin-top: 5rem;
+    margin-bottom: calc(11.2rem + env(safe-area-inset-bottom, 0px));
+    margin-top: calc(5.8rem + env(safe-area-inset-top, 0px));
 
     // slider
     .slider_list .slider_list-item {
@@ -1377,6 +1378,7 @@
     width: 100vw;
     max-width: 100%;
     height: auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background-color: var(--layout-bg);
 
     .sider_active {
@@ -1458,7 +1460,7 @@
   }
 
   .player_queue {
-    bottom: 63px;
+    bottom: calc(63px + env(safe-area-inset-bottom, 0px));
   }
 
   .player_queue-listmusic {
@@ -1466,7 +1468,7 @@
   }
 
   .playing-bar {
-    bottom: 53.5px;
+    bottom: calc(53.5px + env(safe-area-inset-bottom, 0px));
 
 
     .playing-bar-main {
