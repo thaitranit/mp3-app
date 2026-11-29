@@ -6,7 +6,7 @@ const WeekChartHomePage = memo(() => {
    const [datas, setData] = useState(null)
    const { data, status } = useGetHomePage()
 
-   const dataSelector = data?.data.items.find((e) => e.sectionType === "weekChart")
+   const dataSelector = data?.data?.items?.find((e) => e.sectionType === "weekChart")
 
    useEffect(() => {
       if (data) {

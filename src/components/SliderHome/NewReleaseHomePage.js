@@ -32,7 +32,7 @@ const NewReleaseHomePage = memo(() => {
    const [datas, setData] = useState(null)
    const [selectList, setSelectList] = useState(false)
    const { data, status } = useGetHomePage()
-   const dataSelector = data?.data.items.find((e) => e.sectionType === "new-release")
+   const dataSelector = data?.data?.items?.find((e) => e.sectionType === "new-release")
 
    useEffect(() => {
       if (dataSelector) {

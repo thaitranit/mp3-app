@@ -7,7 +7,7 @@ const NewMusicEveryDayHomePage = () => {
    const [datas, setData] = useState(null)
    const { data, status } = useGetHomePage()
 
-   const dataSelector = data?.data.items.find((e) => e.title === "XONE's CORNER")
+   const dataSelector = data?.data?.items?.find((e) => e.title === "XONE's CORNER")
 
    useLayoutEffect(() => {
       if (data) {

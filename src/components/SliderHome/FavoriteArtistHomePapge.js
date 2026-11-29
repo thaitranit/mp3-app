@@ -7,7 +7,7 @@ const FavoriteArtistHomePapge = () => {
   const [datas, setData] = useState(null);
   const { data, status } = useGetHomePage();
 
-  const dataSelector = data?.data.items.find(
+  const dataSelector = data?.data?.items?.find(
     (e) => e.title === "Nghệ Sĩ Yêu Thích"
   );
 

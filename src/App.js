@@ -126,9 +126,19 @@ function App() {
    }, [])
 
    useEffect(() => {
-      window.addEventListener("load", () => {
+      const removeLoader = () => {
          document.querySelector(".loadings")?.remove()
-      })
+      }
+      if (document.readyState === "complete") {
+         removeLoader()
+      } else {
+         window.addEventListener("load", removeLoader)
+         const fallbackTimer = setTimeout(removeLoader, 1200)
+         return () => {
+            window.removeEventListener("load", removeLoader)
+            clearTimeout(fallbackTimer)
+         }
+      }
    }, [])
 
    return (

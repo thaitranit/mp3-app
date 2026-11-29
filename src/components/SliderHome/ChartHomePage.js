@@ -13,7 +13,7 @@ import { useLayoutEffect } from "react"
 const ChartHomePage = memo(() => {
    const [datas, setData] = useState(null)
    const { data, status } = useGetHomePage()
-   const dataSelector = data?.data.items.find((e) => e.sectionType === "RTChart")
+   const dataSelector = data?.data?.items?.find((e) => e.sectionType === "RTChart")
 
    const dispatch = useDispatch()
 

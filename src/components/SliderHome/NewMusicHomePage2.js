@@ -10,7 +10,7 @@ const NewMusicHomePage2 = memo(() => {
    const [datas, setData] = useState(null)
    const { data, status } = useGetHomePage()
 
-   const dataSelector = data?.data.items.find((e) => e.sectionId === "hAlbum")
+   const dataSelector = data?.data?.items?.find((e) => e.sectionId === "hAlbum")
 
    useEffect(() => {
       if (data) {

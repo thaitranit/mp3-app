@@ -15,7 +15,7 @@ const SliderHomePage = memo(() => {
    const [datas, setData] = useState(null)
    const { data, status } = useGetHomePage()
 
-   const dataNice = data?.data?.items.filter((e) => {
+   const dataNice = data?.data?.items?.filter((e) => {
       return e.sectionType === "banner"
    })
 
@@ -80,10 +80,10 @@ const SliderHomePage = memo(() => {
    `
 
    useLayoutEffect(() => {
-      if (data) {
+      if (dataNice && dataNice[0]?.items) {
          setData(dataNice[0].items)
       }
-   }, [status])
+   }, [status, data])
 
    const navigationPrevRef = React.useRef(null)
    const navigationNextRef = React.useRef(null)
