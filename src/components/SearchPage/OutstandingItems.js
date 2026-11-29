@@ -99,9 +99,18 @@ const OutstandingItems = memo(({ data, classGrid, type, isSearch, setOpen }) => 
                   }
 
                   if (data?.type === 1) {
+                     const normalizedSong = {
+                        ...data,
+                        encodeId: data.encodeId || data.id,
+                        thumbnail: data.thumbnail || data.thumb,
+                        thumbnailM: data.thumbnailM || data.thumb,
+                        artistsNames:
+                           data.artistsNames ||
+                           (Array.isArray(data.artists) ? data.artists.map((a) => a.name).join(", ") : ""),
+                     }
                      dispatch(setReady(false))
                      dispatch(setPlay(false))
-                     dispatch(playSongNotAlbumById(data))
+                     dispatch(playSongNotAlbumById(normalizedSong))
                      dispatch(setPlay(true))
                      setOpen(false)
                   }

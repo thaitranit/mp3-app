@@ -15,11 +15,20 @@ import OutstandingItems from "./OutstandingItems"
 const SearchPageAll = () => {
    const { id } = useParams()
 
-   const [datas, setData] = useState([])
+   const [datas, setData] = useState(null)
+   const [loading, setLoading] = useState(true)
 
    const fetchData = async () => {
-      const data = await axios.get(tmdAPI.getSearchAllKeyApi(id))
-      setData(data.data.data)
+      try {
+         setLoading(true)
+         const res = await axios.get(tmdAPI.getSearchAllKeyApi(id))
+         setData(res?.data?.data || {})
+      } catch (err) {
+         console.error("Search error:", err)
+         setData({})
+      } finally {
+         setLoading(false)
+      }
    }
 
    useEffect(() => {
@@ -27,41 +36,58 @@ const SearchPageAll = () => {
       fetchData()
    }, [id])
 
-   if (datas?.length === 0) return <LoadingSvg></LoadingSvg>
+   if (loading || !datas) return <LoadingSvg></LoadingSvg>
 
    let classGrid = "col l-4 m-4 c-8"
 
    const colSong1 = datas?.songs?.slice(0, 3)
    const colSong2 = datas?.songs?.slice(3, 6)
+   const hasAnyResult =
+      (datas?.songs?.length || 0) > 0 ||
+      (datas?.artists?.length || 0) > 0 ||
+      (datas?.playlists?.length || 0) > 0 ||
+      (datas?.videos?.length || 0) > 0
+
+   if (!hasAnyResult) {
+      return (
+         <div className="py-12 text-center text-[16px] opacity-80">
+            Không tìm thấy kết quả phù hợp cho &ldquo;{id}&rdquo;
+         </div>
+      )
+   }
 
    return (
       <div>
          {/* Nổi Bật */}
-         <PlayListSelector title={"Nổi bật"}>
-            {datas?.artists[0] && (
-               <OutstandingItems type="Nghệ sĩ" classGrid={classGrid} data={datas?.artists[0]}></OutstandingItems>
-            )}
+         {(datas?.artists?.[0] || datas?.playlists?.[0] || datas?.songs?.[0]) && (
+            <PlayListSelector title={"Nổi bật"}>
+               {datas?.artists?.[0] && (
+                  <OutstandingItems type="Nghệ sĩ" classGrid={classGrid} data={datas?.artists?.[0]}></OutstandingItems>
+               )}
 
-            {datas?.playlists[0] && (
-               <OutstandingItems type="Playlist" classGrid={classGrid} data={datas?.playlists[0]}></OutstandingItems>
-            )}
+               {datas?.playlists?.[0] && (
+                  <OutstandingItems type="Playlist" classGrid={classGrid} data={datas?.playlists?.[0]}></OutstandingItems>
+               )}
 
-            {datas?.songs[0] && <OutstandingItems type="Bài Hát" classGrid={classGrid} data={datas?.songs[0]}></OutstandingItems>}
-         </PlayListSelector>
+               {datas?.songs?.[0] && (
+                  <OutstandingItems type="Bài Hát" classGrid={classGrid} data={datas?.songs?.[0]}></OutstandingItems>
+               )}
+            </PlayListSelector>
+         )}
 
          {/* Song */}
-         {datas.songs && (
+         {datas?.songs?.length > 0 && (
             <PlayListSelector classAdd2="w-full" title={"Bài Hát"}>
                <div className="main_topchart w-full ">
                   <div className="container_zing-chart">
-                     <div className="zing-chart_list !flex-row ">
-                        <div className="col l-6 m-6 c-9">
+                     <div className="zing-chart_list !flex-row flex-wrap">
+                        <div className="col l-6 m-6 c-12">
                            {colSong1 &&
                               colSong1.map((e) => (
                                  <ItemChartList isNotList isNoneRank isChildren item={e} key={e.encodeId}></ItemChartList>
                               ))}
                         </div>
-                        <div className="col l-6 m-6 c-9">
+                        <div className="col l-6 m-6 c-12">
                            {colSong2 &&
                               colSong2.map((e) => (
                                  <ItemChartList isNotList isNoneRank isChildren item={e} key={e.encodeId}></ItemChartList>

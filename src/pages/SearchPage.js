@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 
 const SearchPage = () => {
    const { id } = useParams()
-   let ids = id.replace(/\s/g, "%20")
+   let ids = encodeURIComponent(id || "")
    let location = useLocation()
 
    return (

@@ -45,12 +45,12 @@ export const tmdAPI = {
    getHotKeyApi: () => `${tmdbEndpoint}/recommendkeyword`,
 
    // lấy key gợi ý :
-   getHotSuggestionApi: (keyword) => `${tmdbEndpoint}/suggestionkeyword?keyword=${keyword}`,
+   getHotSuggestionApi: (keyword) => `${tmdbEndpoint}/suggestionkeyword?keyword=${encodeURIComponent(keyword)}`,
 
-   getSearchByType: (keyword, type) => `${tmdbEndpoint}/searchtype?keyword=${keyword}&type=${type}`,
+   getSearchByType: (keyword, type) => `${tmdbEndpoint}/searchtype?keyword=${encodeURIComponent(keyword)}&type=${type}`,
 
    //  bắt đầu search :
-   getSearchAllKeyApi: (keyword) => `${tmdbEndpoint}/searchall?keyword=${keyword}`,
+   getSearchAllKeyApi: (keyword) => `${tmdbEndpoint}/searchall?keyword=${encodeURIComponent(keyword)}`,
 
    // Thêm hàm này vào cuối cùng của object tmdAPI, ngay dưới hàm getSearchAllKeyApi hoặc getLyrics:
    getSong: (id) => `${tmdbEndpoint}/song?id=${id}`,
