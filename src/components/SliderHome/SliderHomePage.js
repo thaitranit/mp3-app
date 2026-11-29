@@ -1,92 +1,177 @@
 import "swiper/css"
 import "swiper/css/navigation"
 import "swiper/css/pagination"
-import React, { memo, useEffect, useState } from "react"
+import React, { memo, useLayoutEffect, useState } from "react"
 import styled from "styled-components"
 import { Navigation, Autoplay, Pagination, Lazy } from "swiper"
-import { v4 as uuidv4 } from "uuid"
 import { Swiper, SwiperSlide } from "swiper/react"
+import { useNavigate } from "react-router-dom"
 import { useGetHomePage } from "../../api/getHomePage"
 import LoadingSkeleton from "../loading/LoadingSkeleton"
 import { LazyLoadImage } from "react-lazy-load-image-component"
-import { useLayoutEffect } from "react"
+
+const SlideStyle = styled.div`
+   flex-grow: 1;
+   margin: 0 auto;
+   position: relative;
+   width: 100%;
+
+   .gallery-container {
+      align-items: center;
+      justify-content: center;
+      display: flex;
+      position: relative;
+      transform-style: preserve-3d;
+   }
+
+   .gallery-item {
+      height: auto;
+      transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out, z-index 0s linear 0.25s;
+      width: 100%;
+      z-index: 1;
+      opacity: 1;
+      border-radius: 8px;
+      padding: 15px;
+   }
+
+   .gallery-item .zm-card-image {
+      border-radius: 8px;
+   }
+
+   .zm-card-image {
+      display: block;
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+      flex-shrink: 0;
+   }
+
+   .quickplay-banner {
+      position: relative;
+      height: 200px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px;
+      cursor: pointer;
+      background: #231b2e;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+      &:hover {
+         transform: translateY(-2px);
+         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      }
+
+      &:hover .quickplay-thumb {
+         transform: scale(1.06);
+      }
+   }
+
+   .quickplay-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) brightness(0.45) saturate(1.3);
+      transform: scale(1.15);
+      z-index: 0;
+   }
+
+   .quickplay-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(23, 15, 35, 0.72) 0%, rgba(23, 15, 35, 0.35) 100%);
+      z-index: 1;
+   }
+
+   .quickplay-thumb-wrap {
+      position: relative;
+      z-index: 2;
+      width: 130px;
+      height: 130px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+   }
+
+   .quickplay-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+   }
+
+   .quickplay-info {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      gap: 6px;
+      color: #fff;
+   }
+
+   .quickplay-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #f3e8ff;
+      backdrop-filter: blur(6px);
+   }
+
+   .quickplay-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+   }
+
+   .quickplay-desc {
+      font-size: 12px;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.78);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+   }
+`
 
 const SliderHomePage = memo(() => {
    const [datas, setData] = useState(null)
    const { data, status } = useGetHomePage()
+   const navigate = useNavigate()
 
-   const dataNice = data?.data?.items?.filter((e) => {
-      return e.sectionType === "banner"
-   })
-
-   const SlideStyle = styled.div`
-      flex-grow: 1;
-      margin: 0 auto;
-      position: relative;
-      width: 100%;
-
-      .gallery-container {
-         align-items: center;
-         justify-content: center;
-         display: flex;
-         position: relative;
-         transform-style: preserve-3d;
-      }
-
-      .gallery-item {
-         height: auto;
-         transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out, z-index 0s linear 0.25s;
-         width: 100%;
-         z-index: 1;
-         opacity: 1;
-         border-radius: 8px;
-         padding: 15px;
-      }
-
-      .gallery-item.gallery-item-selected {
-         transform: translateX(0);
-         opacity: 1;
-         z-index: 10;
-      }
-      .gallery-item.gallery-item-next {
-         transform: translateX(100%);
-      }
-      .gallery-item.gallery-item-next,
-      .gallery-item.gallery-item-previous {
-         opacity: 1;
-         z-index: 1;
-      }
-      .gallery-item.gallery-item-last {
-         transform: translateX(20%);
-      }
-
-      .gallery-item.gallery-item-last {
-         transform: translateX(20%);
-      }
-      .gallery-item.gallery-item-previous {
-         transform: translateX(-100%);
-      }
-
-      .gallery-item .zm-card-image {
-         border-radius: 8px;
-      }
-      .zm-card-image {
-         display: block;
-         position: relative;
-         overflow: hidden;
-         border-radius: 4px;
-         flex-shrink: 0;
-      }
-   `
+   const bannerSection = data?.data?.items?.find((e) => e.sectionType === "banner" && e.items?.length > 0)
+   const quickPlaySection = data?.data?.items?.find((e) => e.sectionType === "quickPlay" && e.items?.length > 0)
+   const activeItems = bannerSection?.items || quickPlaySection?.items || null
 
    useLayoutEffect(() => {
-      if (dataNice && dataNice[0]?.items) {
-         setData(dataNice[0].items)
+      if (activeItems) {
+         setData(activeItems)
       }
-   }, [status, data])
+   }, [status, data, activeItems])
 
    const navigationPrevRef = React.useRef(null)
    const navigationNextRef = React.useRef(null)
+
+   if (status !== "loading" && (!datas || datas.length === 0) && !activeItems) {
+      return null
+   }
 
    try {
       return (
@@ -138,14 +223,53 @@ const SliderHomePage = memo(() => {
                      {datas &&
                         datas.length > 0 &&
                         datas.map((e, index) => {
+                           const isClassicBanner = Boolean(e.banner)
+                           const itemId = e.id || e.encodeId
                            return (
-                              <SwiperSlide key={e.banner}>
+                              <SwiperSlide key={e.banner || itemId || index}>
                                  <div className="gallery-item">
-                                    <div className="zm-card  cursor-pointer">
-                                       <div className="zm-card-image">
-                                          <LazyLoadImage height={"auto"} src={e.banner} alt="" />
+                                    {isClassicBanner ? (
+                                       <div
+                                          className="zm-card cursor-pointer"
+                                          onClick={() => {
+                                             if (e.type === 4 && itemId) {
+                                                navigate(`/album/${itemId}`)
+                                             }
+                                          }}
+                                       >
+                                          <div className="zm-card-image">
+                                             <LazyLoadImage height={"auto"} src={e.banner} alt={e.title || ""} />
+                                          </div>
                                        </div>
-                                    </div>
+                                    ) : (
+                                       <div
+                                          className="quickplay-banner"
+                                          onClick={() => {
+                                             if (itemId) {
+                                                navigate(`/album/${itemId}`)
+                                             }
+                                          }}
+                                       >
+                                          <div
+                                             className="quickplay-bg"
+                                             style={{ backgroundImage: `url('${e.thumbnail || e.thumbnailM}')` }}
+                                          />
+                                          <div className="quickplay-overlay" />
+                                          <div className="quickplay-thumb-wrap">
+                                             <img
+                                                className="quickplay-thumb"
+                                                src={e.thumbnail || e.thumbnailM}
+                                                alt={e.title || ""}
+                                                loading="lazy"
+                                             />
+                                          </div>
+                                          <div className="quickplay-info">
+                                             {e.tag && <span className="quickplay-tag">{e.tag}</span>}
+                                             <h3 className="quickplay-title">{e.title}</h3>
+                                             {e.description && <p className="quickplay-desc">{e.description}</p>}
+                                          </div>
+                                       </div>
+                                    )}
                                  </div>
                               </SwiperSlide>
                            )
@@ -167,9 +291,9 @@ const SliderHomePage = memo(() => {
                            .map((e, index) => (
                               <SwiperSlide key={index}>
                                  <div className="gallery-item">
-                                    <div className="zm-card  cursor-pointer">
-                                       <div className="zm-card-image ">
-                                          <LoadingSkeleton className="w-full h-[216px] "></LoadingSkeleton>
+                                    <div className="zm-card cursor-pointer">
+                                       <div className="zm-card-image">
+                                          <LoadingSkeleton className="w-full h-[200px]" />
                                        </div>
                                     </div>
                                  </div>
